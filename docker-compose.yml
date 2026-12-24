@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  mongo-replica:
+    image: mongo:6.0
+    user: "0:0"
+    container_name: mongo-replica
+    restart: always
+    command: mongod --replSet rs0 --auth --keyFile /data/mongo-keyfile --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secretpassword
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-replica-data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
+      - ./mongo-keyfile:/data/mongo-keyfile
+    networks:
+      - mongo-net
+
+  mongo-replica-1:
+    image: mongo:6.0
+    user: "0:0"
+    container_name: mongo-replica-1
+    restart: always
+    command: mongod --replSet rs0 --auth --keyFile /data/mongo-keyfile --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secretpassword
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-replica-1-data:/data/db
+      - ./mongo-keyfile:/data/mongo-keyfile
+    networks:
+      - mongo-net
+
+  mongo-replica-2:
+    image: mongo:6.0
+    user: "0:0"
+    container_name: mongo-replica-2
+    restart: always
+    command: mongod --replSet rs0 --auth --keyFile /data/mongo-keyfile --bind_ip_all
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secretpassword
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-replica-2-data:/data/db
+      - ./mongo-keyfile:/data/mongo-keyfile
+    networks:
+      - mongo-net
+
+volumes:
+  mongo-replica-data:
+  mongo-replica-1-data:
+  mongo-replica-2-data:
+
+networks:
+  mongo-net:
+    driver: bridge
